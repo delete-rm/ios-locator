@@ -1,5 +1,13 @@
 # iOS 定位 · 模拟器
 
+![license](https://img.shields.io/badge/license-MIT-2fd3a5)
+![platform](https://img.shields.io/badge/macOS-12%2B%20Apple%20Silicon-6e7bff)
+![ios](https://img.shields.io/badge/iOS-17%20~%2027-35d0a5)
+[![release](https://img.shields.io/github/v/release/delete-rm/ios-locator?label=%E4%B8%8B%E8%BD%BD)](https://github.com/delete-rm/ios-locator/releases/latest)
+
+**[⬇ 下载安装包](https://github.com/delete-rm/ios-locator/releases/latest)** ·
+解压后双击「安装 iOS 定位.command」，内置 Python 与全部依赖，全程离线。
+
 一个跑在本机的 iPhone 定位模拟小工具：地图选点 → 一键把连着的 iPhone 传送到那里。
 后端是 [`pymobiledevice3`](https://github.com/doronz88/pymobiledevice3)，前端是纯标准库托管的单页应用
 （Leaflet），界面照 macOS 26 的 Liquid Glass 风格做的，亮/暗色跟随系统。
@@ -87,6 +95,12 @@ iOS 27 的 DDI 变成了 **Cryptex1**（走 `cryptexd`，需要 RSD 隧道）。
 
 ```bash
 ./build_installer.sh      # → dist/iOS定位-安装包.zip（61 MB）
+```
+
+推 `v*` tag 时 GitHub Actions（`.github/workflows/release.yml`）会自动跑同一个脚本并把 zip 挂到 Release：
+
+```bash
+git tag v1.0 && git push origin v1.0
 ```
 
 包里是自包含的：**内置 CPython 3.15.2 + 90 个离线 wheel**，对方双击 `安装 iOS 定位.command`

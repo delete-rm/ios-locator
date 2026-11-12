@@ -1,0 +1,49 @@
+name: Build installer
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # macos-14 = Apple Silicon 运行器；产物是 arm64 安装包
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 环境信息
+        run: |
+          uname -m
+          sw_vers
+          sysctl -n machdep.cpu.brand_string || true
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: 安装 Python 3.15
+        run: uv python install 3.15
+
+      - name: 打包
+        env:
+          # GitHub 的机器在海外，直接走官方 PyPI 更快
+          INDEX_URL: https://pypi.org/simple
+        run: ./build_installer.sh
+
+      - name: 上传为构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.arch }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - name: 附加到 Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
