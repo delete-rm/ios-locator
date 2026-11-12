@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>iOS 定位 · 模拟器</title>
+<link rel="stylesheet" href="/vendor/leaflet.css" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span> iOS 定位 <small>模拟器</small></div>
+  <div class="statusline">
+    <span id="chip-device" class="chip muted">正在检测设备…</span>
+    <span id="chip-dev" class="chip muted hidden">开发者模式</span>
+    <span id="chip-ddi" class="chip muted hidden">DDI</span>
+    <span id="chip-session" class="chip muted hidden">无会话</span>
+  </div>
+  <div class="topactions">
+    <button id="btn-refresh" class="ghost">刷新设备</button>
+    <button id="btn-clear" class="ghost">清除模拟</button>
+    <button id="btn-quit" class="ghost danger">退出</button>
+  </div>
+</header>
+
+<main>
+  <aside class="panel">
+    <section class="card setup hidden" id="setup-card">
+      <h2><span class="glyph">⚑</span> 还差一步：开发者模式</h2>
+      <p class="hint">iOS 16 起模拟定位必须有开发者模式；这个开关默认是隐藏的。</p>
+      <ol class="steps">
+        <li>点下面的按钮，让开关出现在手机上</li>
+        <li>手机：设置 → 隐私与安全性 → 拉到底 → 开发者模式 → 打开 → 重启</li>
+        <li>重启后回到这里点「重新检测」</li>
+      </ol>
+      <div class="btnrow">
+        <button id="btn-reveal" class="primary">在手机上显示开关</button>
+        <button id="btn-recheck" class="ghost">重新检测</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="glyph">◎</span> 定点传送</h2>
+      <div class="row2">
+        <label>纬度<input id="lat" type="number" step="0.000001" placeholder="39.908700" /></label>
+        <label>经度<input id="lon" type="number" step="0.000001" placeholder="116.397500" /></label>
+      </div>
+      <div class="searchwrap">
+        <input id="q" type="search" placeholder="搜索地点，如「上海外滩」，回车" autocomplete="off" />
+        <div id="results" class="results hidden"></div>
+      </div>
+      <div class="row2 single">
+        <label>命名（可选）<input id="favname" type="text" placeholder="家 / 公司" /></label>
+      </div>
+      <div class="btnrow">
+        <button id="btn-go" class="primary">传送到此位置</button>
+        <button id="btn-save" class="ghost">收藏</button>
+      </div>
+      <p class="hint">也可以直接在地图上点击选点，或拖动图钉微调。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="glyph">⇢</span> 路线模拟</h2>
+      <div class="row2">
+        <label>速度 <output id="speedOut">5 km/h</output>
+          <input id="speed" type="range" min="1" max="80" value="5" />
+        </label>
+        <label>随机抖动 (ms)<input id="noise" type="number" min="0" max="2000" step="100" value="300" /></label>
+      </div>
+      <div class="btnrow">
+        <button id="btn-play" class="primary">播放路线</button>
+        <button id="btn-route-clear" class="ghost">清空</button>
+        <button id="btn-stop" class="ghost">停止会话</button>
+      </div>
+      <p class="hint" id="route-hint">切换到地图左上角「路线」模式后连续点选路径点。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="glyph">★</span> 收藏 <span id="fav-count" class="badge">0</span></h2>
+      <ul id="favs" class="favs"></ul>
+      <p class="hint" id="fav-empty">点「收藏」把当前位置存下来，方便下次一键传送。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="glyph">›_</span> 日志 <button id="btn-log-clear" class="tiny ghost">清屏</button></h2>
+      <pre id="log" class="log"></pre>
+      <details class="adv">
+        <summary>高级</summary>
+        <div class="btnrow">
+          <button id="btn-ddi" class="ghost">挂载 DDI</button>
+          <button id="btn-recheck2" class="ghost">重新检测</button>
+        </div>
+        <p class="hint">iOS 27 的 DDI 走 Cryptex1，只有 core-device 类命令需要；模拟定位本身不需要它。</p>
+      </details>
+    </section>
+  </aside>
+
+  <div class="mapwrap">
+    <div id="map"></div>
+  </div>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/vendor/leaflet.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

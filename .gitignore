@@ -1,0 +1,15 @@
+# 运行环境 / 构建产物
+.venv/
+dist/
+__pycache__/
+*.pyc
+*.log
+
+# macOS
+.DS_Store
+
+# 本地临时
+/tmp/
+
+# 本地生成的启动器（路径写死，不入库）
+*.app/
