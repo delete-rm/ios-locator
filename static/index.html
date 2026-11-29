@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>iOS 定位 · 模拟器</title>
+<title>定位模拟器 · iOS / Android</title>
 <link rel="stylesheet" href="/vendor/leaflet.css" />
 <link rel="stylesheet" href="/style.css" />
 </head>
@@ -11,12 +11,15 @@
 <div class="backdrop" aria-hidden="true"></div>
 
 <header class="topbar">
-  <div class="brand"><span class="dot"></span> iOS 定位 <small>模拟器</small></div>
+  <div class="brand"><span class="dot"></span> 定位模拟器 <small>iOS · Android</small></div>
   <div class="statusline">
     <span id="chip-device" class="chip muted">正在检测设备…</span>
     <span id="chip-dev" class="chip muted hidden">开发者模式</span>
     <span id="chip-ddi" class="chip muted hidden">DDI</span>
     <span id="chip-session" class="chip muted hidden">无会话</span>
+    <span id="plat-switch" class="mode-switch hidden">
+      <button data-plat="ios">iOS</button><button data-plat="android">Android</button>
+    </span>
   </div>
   <div class="topactions">
     <button id="btn-refresh" class="ghost">刷新设备</button>
@@ -62,6 +65,96 @@
     </section>
 
     <section class="card">
+      <h2><span class="glyph">🏃</span> 校园跑 <span class="badge" id="c-badge">—</span></h2>
+      <div class="row2">
+        <label>App 预设
+          <select id="c-preset">
+            <option value="generic">通用</option>
+            <option value="zijing">紫荆悦跑</option>
+            <option value="qilin">启林南操场（华农）</option>
+            <option value="chengxi">城西校区操场（海医）</option>
+          </select>
+        </label>
+        <label>坐标系
+          <select id="c-coord">
+            <option value="wgs84">WGS-84（本工具地图）</option>
+            <option value="gcj02">GCJ-02（腾讯/高德）</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint hidden" id="c-preset-hint"></p>
+      <div class="row2">
+        <label>目标里程 (km)<input id="c-target" type="number" min="0.5" max="20" step="0.1" value="2.4" /></label>
+        <label>平均配速 <output id="c-pace-out">6'30"/km</output>
+          <input id="c-pace" type="range" min="3" max="9.5" step="0.1" value="6.5" />
+        </label>
+      </div>
+      <div class="row2">
+        <label>路线形状
+          <select id="c-shape">
+            <option value="loop">校园环线</option>
+            <option value="track">操场跑道</option>
+            <option value="checkpoints">打卡点连线</option>
+          </select>
+        </label>
+        <label>校园半径 <output id="c-radius-out">600 m</output>
+          <input id="c-radius" type="range" min="50" max="2000" step="1" value="600" />
+        </label>
+      </div>
+      <div class="row2 hidden" id="c-track-opts">
+        <label>场地旋转 <output id="c-rotate-out">0°</output>
+          <input id="c-rotate" type="range" min="0" max="180" step="1" value="0" />
+        </label>
+        <label>场地缩放 <output id="c-scale-out">100%</output>
+          <input id="c-scale" type="range" min="40" max="115" step="1" value="100" />
+        </label>
+      </div>
+      <div class="campusstats" id="campus-stats">
+        <div class="stat"><b id="c-dist">—</b><span>里程</span></div>
+        <div class="stat"><b id="c-time">—</b><span>预计用时</span></div>
+        <div class="stat"><b id="c-laps">—</b><span>圈数</span></div>
+      </div>
+      <div class="progrow hidden" id="c-prog-row">
+        <div class="progress" id="c-prog"><i id="c-prog-bar"></i></div>
+        <button id="btn-c-stop" class="tiny ghost">停止</button>
+      </div>
+      <p class="hint hidden" id="c-prog-text"></p>
+      <div class="btnrow" style="margin-top: 10px">
+        <button id="btn-c-detect" class="ghost" title="对着地图上的操场点一下，自动量出参数">自动识别</button>
+        <button id="btn-c-preview" class="ghost">预览</button>
+        <button id="btn-c-start" class="primary">开始校园跑</button>
+      </div>
+      <div class="detect-card hidden" id="detect-card">
+        <div class="detect-head">
+          <b>识别结果</b>
+          <span class="detect-conf" id="detect-conf">—</span>
+        </div>
+        <div class="detect-grid" id="detect-grid"></div>
+        <label class="checkrow"><input id="c-std400" type="checkbox" /> 按标准 400 m 校正</label>
+        <select id="detect-cand" class="hidden detect-cand"></select>
+        <div class="detect-actions">
+          <button id="btn-detect-apply" class="primary tiny-btn">应用参数</button>
+          <button id="btn-detect-retry" class="ghost tiny-btn">重新识别</button>
+          <button id="btn-detect-close" class="ghost tiny-btn">关闭</button>
+        </div>
+      </div>
+      <p class="hint" id="c-hint">地图左上角切「校园」模式：点地图设校园中心；形状选「打卡点」时连点添加打卡点。</p>
+      <details class="adv">
+        <summary>高级</summary>
+        <div class="row2">
+          <label>跑道比例（直道/半圆）<input id="c-ratio" type="number" min="0.4" max="2.2" step="0.01" value="1.17" /></label>
+        </div>
+        <div class="row2">
+          <label>采样间隔 (s)<input id="c-interval" type="number" min="0.5" max="5" step="0.5" value="1" /></label>
+          <label>GPS 漂移 (m)<input id="c-noise" type="number" min="0" max="8" step="0.5" value="1" /></label>
+        </div>
+        <label class="checkrow"><input id="c-autoclear" type="checkbox" checked /> 跑完自动清除模拟定位</label>
+        <label class="checkrow"><input id="c-reverse" type="checkbox" /> 反向跑（逆时针）</label>
+        <p class="hint">先在手机上打开校园跑 App 点「开始」，再点这里的「开始校园跑」，两者的起点才对得上。</p>
+      </details>
+    </section>
+
+    <section class="card">
       <h2><span class="glyph">⇢</span> 路线模拟</h2>
       <div class="row2">
         <label>速度 <output id="speedOut">5 km/h</output>
@@ -104,6 +197,7 @@
 
 <div id="toast" class="toast hidden"></div>
 <script src="/vendor/leaflet.js"></script>
+<script src="/autodetect.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
