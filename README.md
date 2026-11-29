@@ -189,15 +189,9 @@ pymobiledevice3 developer dvt simulate-location clear --udid <UDID>
 （这条跑道直道很短，半圆占大头），轨迹贴内道，一圈 388 m。坐标以 GCJ-02 存
 （19.982200, 110.335126），小程序地图上正好落在跑道上。
 
-**紫荆悦跑实测**（2026-11，解包 `<appid>` 得到，供参考）：
-
-- 不读任何传感器：`onAccelerometerChange` / `startDeviceMotionListening` / `getWeRunData` 均 0 次调用，
-  只用 `startLocationUpdateBackground({type:"gcj02"})` + `onLocationChange`，所以**步频不用管**。
-- 本地判定：`accuracy > 30 m` 丢点、相邻两点位移 `< 3 m` 不累计、单步速度 `> 10 m/s`（36 km/h）丢点；
-  结束时配速必须快于 `qualifyPace`（缺省 8:00/km），里程不低于活动配置的 `minDistance`。
-- 上报只有 `{userId, activityId, distance, timeCost, speed}`——**没有轨迹点**，服务端无法校验路线形状。
-- 它向微信要 GCJ-02：想让它地图上的轨迹落在校园里，坐标系要选 **GCJ-02** 并填腾讯/高德上的坐标。
-- 需要定位权限「使用小程序时和离开后允许」，且跑步时亮屏（代码里 `setKeepScreenOn`）。
+**微信小程序的坐标系**：小程序调 `wx.getLocation` / `startLocationUpdate` 时通常指定
+`type: "gcj02"`，微信会自己把系统定位（WGS-84）转成 GCJ-02。所以要让轨迹在小程序地图上
+正好落在操场上，本工具的坐标系要选 **GCJ-02** 并填腾讯/高德地图上读到的坐标。
 
 **已知边界**：
 
