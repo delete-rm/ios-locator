@@ -230,11 +230,19 @@ iOS 27 的 DDI 变成了 **Cryptex1**（走 `cryptexd`，需要 RSD 隧道）。
 ./build_installer.sh      # → dist/iOS定位-安装包.zip（61 MB）
 ```
 
-推 `v*` tag 时 GitHub Actions（`.github/workflows/release.yml`）会自动跑同一个脚本并把 zip 挂到 Release：
+发布走**本地打包 + 手动上传 Release**（`release_local.sh` 一条命令搞定）：
 
 ```bash
-git tag v1.0 && git push origin v1.0
+export GITHUB_TOKEN=<fine-grained PAT，需 Contents: Read and write>
+./release_local.sh v1.3 "v1.3 · 本次更新摘要"
 ```
+
+它会依次打包、打 tag、建 Release、上传 zip（附件名自动用 ASCII，
+因为中文名经 URL 编码后会变成 `-.-xxx.zip`）。
+
+> **为什么不用 GitHub Actions**：`macos-14` 运行器按 10× 分钟数计费，
+> 免费额度很容易耗尽，构建会在启动阶段就被取消（steps 为空、`conclusion=cancelled`）。
+> `.github/workflows/release.yml` 现在改成只在 Actions 页面手动触发，作为备用路径。
 
 包里是自包含的：**内置 CPython 3.15.2 + 90 个离线 wheel**，对方双击 `安装 iOS 定位.command`
 就能装完，全程不需要联网、不需要装 Xcode / CommandLineTools。
